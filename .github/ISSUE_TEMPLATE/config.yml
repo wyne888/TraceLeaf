@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 使用指南 · Guide
+    url: https://github.com/wyne888/TraceLeaf/blob/main/docs/guide.md
+    about: 查询参数、报告和试算的含义
+  - name: 安全与隐私 · Security
+    url: https://github.com/wyne888/TraceLeaf/blob/main/SECURITY.md
+    about: 请勿在公开 Issue 中发布敏感信息

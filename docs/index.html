@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>TraceLeaf · 试算移除共享工具的影响</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152f34;--soft:#546b70;--line:#dbe5e3;--accent:#106858;--teal:#148271;--paper:#f3f6f5}
+body{margin:0;background:var(--paper);font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+header{background:#103d3d;color:white}
+header>div,main{width:min(1180px,93%);margin:auto}
+header>div,.row,.between,.keys,.tabbar{display:flex;align-items:center;gap:12px}
+header>div,.between{justify-content:space-between}
+header>div{height:57px;font-size:13px;color:#d2eae6}
+.brand{font-size:19px;font-weight:700;color:white;letter-spacing:.03em}
+.brand:before{content:"";display:inline-block;width:16px;height:16px;margin-right:10px;vertical-align:-1px;border-radius:14px 0 14px 2px;background:#7de1bc}
+main{padding:26px 0 40px}
+h1,h2,h3,p{margin:0}
+h1{font-size:27px;letter-spacing:-.02em}h2{font-size:22px}h3{font-size:16px;margin:20px 0 8px}
+.sub,small{color:var(--soft);font-size:13px}
+.path{overflow-wrap:anywhere;font:13px/1.6 Consolas,"Microsoft YaHei",monospace;color:var(--soft);margin-top:4px}
+#top{margin-bottom:22px;flex-wrap:wrap}
+.keys{gap:30px}.keys b{font-size:23px;display:block;line-height:1.25}
+.layout{display:grid;grid-template-columns:minmax(310px,35%) minmax(0,1fr);align-items:start;gap:20px}
+aside,article{background:white;border:1px solid var(--line);border-radius:14px;min-width:0;box-shadow:0 3px 9px #143f3a04}
+aside{overflow:hidden}article{padding:24px 28px;overflow-wrap:anywhere}
+.one{display:block;max-width:900px;margin:auto}
+[hidden]{display:none!important}
+button,select,input{font:inherit;color:inherit}
+button,select,summary{cursor:pointer}
+.filters{padding:16px;border-bottom:1px solid var(--line);display:flex;gap:10px}
+input,select{font-size:14px;border:1px solid #cad9d5;padding:8px;border-radius:6px;background:white;min-width:0}input{flex:1}
+#list{max-height:68vh;overflow:auto}
+.folder{width:100%;text-align:left;display:block;background:white;border:0;border-left:4px solid transparent;padding:12px 17px 12px 14px}
+.folder+.folder{border-top:1px solid #edf1f0}
+.choice{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.choice label{display:flex;padding:14px 7px 14px 15px;cursor:pointer}
+.choice input{accent-color:var(--accent);width:17px;height:17px;margin:0}
+#whatif{margin:0 0 16px;background:#fff;border:1px solid var(--line);padding:13px 18px;border-radius:12px}
+#whatif button{background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:13px;flex-shrink:0}
+#impact p{font-size:14px;margin-top:8px}#impact .alert{color:#8a460b;font-weight:600}
+.folder:hover{background:#f6faf9}.folder[aria-current=true]{background:#e4f5ef;border-left-color:var(--teal)}
+.folder b{font-size:14px;overflow-wrap:anywhere}
+.folder span{font-size:13px;white-space:nowrap}
+.track{height:5px;background:#dfece9;margin-top:8px;border-radius:6px}
+.track i{display:block;height:100%;background:#25877b;border-radius:6px}
+.tag{display:inline-block;white-space:nowrap;font-size:12px;font-weight:600;padding:3px 8px;border-radius:5px;color:#1b6257;background:#e3f5ee}
+.note{margin-top:16px;background:#edf6f4;color:#1c574d;border-left:3px solid #2b9785;padding:12px 16px;border-radius:0 7px 7px 0}
+.warn{background:#fff5df;color:#764908;border-color:#d39733}
+.note b{display:block;font-size:15px}.note p{font-size:14px;margin-top:2px}
+.pie{width:153px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
+.center{width:109px;aspect-ratio:1;border-radius:50%;background:white;text-align:center;display:grid;align-content:center}
+.center b{font-size:18px}
+.distribution{display:flex;gap:7%;align-items:center;padding:10px 0}
+.legend{flex:1}
+.legend .between{padding:4px 0;gap:7px;font-size:14px}
+.dot{width:10px;height:10px;display:inline-block;border-radius:3px;margin-right:8px}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{font-weight:600}
+details p{margin:7px 0;font-size:14px;color:var(--soft)}
+.basis{border:1px solid var(--line);border-radius:9px;padding:11px 14px;margin:10px 0}
+.basis b{font-size:14px}
+dl{display:grid;grid-template-columns:1fr auto;gap:5px;color:var(--soft);font-size:14px}
+dd{color:var(--ink);font-weight:600}
+.end{margin:14px 0 0;color:var(--soft);font-size:13px}
+#choice{font-size:14px;flex-shrink:0}
+#info:focus{outline:none}
+details[open] summary{color:var(--accent)}
+:focus-visible{outline:3px solid #3378b1;outline-offset:-2px}
+@media(max-width:800px){.layout{display:block}#list{max-height:32vh}article{padding:18px;margin-top:12px}.keys{gap:16px}.keys b{font-size:19px}h1{font-size:23px}.distribution{gap:16px}.pie{width:115px}.center{width:88px}.center b{font-size:14px}.legend .between{font-size:12px}main{padding:16px 0}}
+@media(max-width:460px){.distribution{display:block}.pie{margin:0 auto 10px}.filters{padding:10px}h2{font-size:19px}.legend .between{font-size:14px}.keys{flex-wrap:wrap}}
+</style>
+<header><div><span class="brand">TraceLeaf</span><span><a style="color:#acf3d9" href="https://github.com/wyne888/TraceLeaf">返回 GitHub</a></span></div></header>
+<main>
+<div id="top" class="between"></div>
+<section id="whatif" hidden>
+<div class="between"><b>移除影响试算</b><button id="reset" hidden>清空选择</button></div>
+<div id="impact" aria-live="polite"></div>
+</section>
+<div class="layout" id="layout">
+<aside id="side">
+<div class="filters"><input type="search" id="search" aria-label="搜索文件夹" placeholder="搜索文件夹"><select id="sort" aria-label="排列方式"><option value="size">按大小</option><option value="name">按名称</option><option value="refs">引用优先</option></select></div>
+<div id="list"></div>
+</aside>
+<article id="info" tabindex="-1"></article>
+</div>
+<div class="end" id="foot"></div>
+</main>
+<script id="snapshot" type="application/json">{"mode":"workspace","root":"真实工作区节选 · 目录和文件名已隐去","loose_files":0,"loose_bytes":0,"reports":[{"space":{"all_paths_removed_estimate":98447664,"allocated_bytes":98447664,"files":3981,"outside_link_bytes":0,"outside_link_groups":0,"path_bytes":93052265,"size_changes":0,"unique_bytes":93052265,"unmeasured_files":0},"categories":{"源码及其他":[675,20637142],"版本历史":[3266,71973961],"缓存与测试":[40,441162]},"manifests":6,"skipped":0,"warnings":0,"links":0,"fast":false,"root":"共享工具","apps":[],"nested_apps":[],"notes":[],"declarations":[],"incoming":[{"project":"项目 A","source":"检查脚本 1","line":2,"kind":"脚本路径","target":"共享工具 / 检查程序"},{"project":"项目 A","source":"检查脚本 2","line":2,"kind":"脚本路径","target":"共享工具 / 检查程序"},{"project":"项目 A","source":"检查脚本 3","line":4,"kind":"脚本路径","target":"共享工具 / 检查程序"},{"project":"项目 A","source":"检查脚本 4","line":2,"kind":"脚本路径","target":"共享工具 / 检查程序"},{"project":"项目 B","source":"检查脚本 5","line":2,"kind":"脚本路径","target":"共享工具 / 检查程序"},{"project":"项目 C","source":"检查脚本 6","line":2,"kind":"脚本路径","target":"共享工具 / 检查程序"}],"review":[],"edges":[],"compared":3,"mode":"preview"},{"space":{"all_paths_removed_estimate":429805000,"allocated_bytes":429805000,"files":20840,"outside_link_bytes":0,"outside_link_groups":0,"path_bytes":400502841,"size_changes":0,"unique_bytes":400502841,"unmeasured_files":0},"categories":{"依赖与环境":[19244,213120637],"数据与文档":[1,608296],"源码及其他":[1579,184152967],"疑似构建产物":[6,975780],"缓存与测试":[10,1645161]},"manifests":19,"skipped":0,"warnings":0,"links":0,"fast":false,"root":"项目 A","apps":[],"nested_apps":[],"notes":[],"declarations":[],"incoming":[],"review":[{"path":"共享工具 / 检查程序","state":"文件","inside_peer":"共享工具","other_count":2,"other_refs":[{"project":"项目 B","source":"检查脚本 5","line":2,"kind":"脚本路径","target":"共享工具 / 检查程序"},{"project":"项目 C","source":"检查脚本 6","line":2,"kind":"脚本路径","target":"共享工具 / 检查程序"}],"edges":[0,1,2,3]}],"edges":[{"project":"项目 A","source":"检查脚本 1","line":2,"kind":"脚本路径","target":"共享工具 / 检查程序"},{"project":"项目 A","source":"检查脚本 2","line":2,"kind":"脚本路径","target":"共享工具 / 检查程序"},{"project":"项目 A","source":"检查脚本 3","line":4,"kind":"脚本路径","target":"共享工具 / 检查程序"},{"project":"项目 A","source":"检查脚本 4","line":2,"kind":"脚本路径","target":"共享工具 / 检查程序"}],"compared":3,"mode":"preview"},{"space":{"all_paths_removed_estimate":1549563488,"allocated_bytes":1549563488,"files":5248,"outside_link_bytes":0,"outside_link_groups":0,"path_bytes":1541381563,"size_changes":0,"unique_bytes":1541381563,"unmeasured_files":0},"categories":{"依赖与环境":[2515,144620236],"数据与文档":[3,98304],"源码及其他":[2557,794717122],"版本历史":[134,216010],"程序与组件":[23,601487304],"缓存与测试":[16,242587]},"manifests":1,"skipped":0,"warnings":0,"links":0,"fast":false,"root":"项目 B","apps":[],"nested_apps":[],"notes":[],"declarations":[],"incoming":[],"review":[{"path":"共享工具 / 检查程序","state":"文件","inside_peer":"共享工具","other_count":5,"other_refs":[{"project":"项目 A","source":"检查脚本 1","line":2,"kind":"脚本路径","target":"共享工具 / 检查程序"},{"project":"项目 A","source":"检查脚本 2","line":2,"kind":"脚本路径","target":"共享工具 / 检查程序"},{"project":"项目 A","source":"检查脚本 3","line":4,"kind":"脚本路径","target":"共享工具 / 检查程序"},{"project":"项目 A","source":"检查脚本 4","line":2,"kind":"脚本路径","target":"共享工具 / 检查程序"},{"project":"项目 C","source":"检查脚本 6","line":2,"kind":"脚本路径","target":"共享工具 / 检查程序"}],"edges":[0]}],"edges":[{"project":"项目 B","source":"检查脚本 5","line":2,"kind":"脚本路径","target":"共享工具 / 检查程序"}],"compared":3,"mode":"preview"},{"space":{"all_paths_removed_estimate":2140532240,"allocated_bytes":2140532240,"files":15115,"outside_link_bytes":0,"outside_link_groups":0,"path_bytes":2119028296,"size_changes":0,"unique_bytes":2119028296,"unmeasured_files":0},"categories":{"依赖与环境":[13087,631473783],"源码及其他":[275,806796694],"版本历史":[505,2738269],"疑似构建产物":[1248,678019550]},"manifests":5,"skipped":0,"warnings":0,"links":0,"fast":false,"root":"项目 C","apps":[],"nested_apps":[],"notes":[],"declarations":[],"incoming":[],"review":[{"path":"共享工具 / 检查程序","state":"文件","inside_peer":"共享工具","other_count":5,"other_refs":[{"project":"项目 A","source":"检查脚本 1","line":2,"kind":"脚本路径","target":"共享工具 / 检查程序"},{"project":"项目 A","source":"检查脚本 2","line":2,"kind":"脚本路径","target":"共享工具 / 检查程序"},{"project":"项目 A","source":"检查脚本 3","line":4,"kind":"脚本路径","target":"共享工具 / 检查程序"},{"project":"项目 A","source":"检查脚本 4","line":2,"kind":"脚本路径","target":"共享工具 / 检查程序"},{"project":"项目 B","source":"检查脚本 5","line":2,"kind":"脚本路径","target":"共享工具 / 检查程序"}],"edges":[0]}],"edges":[{"project":"项目 C","source":"检查脚本 6","line":2,"kind":"脚本路径","target":"共享工具 / 检查程序"}],"compared":3,"mode":"preview"}],"project_edges":[[1,0],[2,0],[3,0]]}</script>
+<script>
+'use strict'
+const by=id=>document.getElementById(id), data=JSON.parse(by('snapshot').textContent)
+const batch=data.mode==='workspace',app=data.mode==='app',all=batch?data.reports:[data],num=n=>n.toLocaleString('zh-CN')
+const total=all.reduce((s,r)=>s+r.space.path_bytes,data.loose_bytes||0), count=all.reduce((s,r)=>s+r.space.files,data.loose_files||0)
+const palette=['#187d70','#5379ad','#cf9445','#815c94','#71a6b0','#a4745b','#637668','#935469','#989f9a']
+function el(tag,parent,txt,cls){
+ const n=document.createElement(tag)
+ if(txt!==null && txt!==undefined)n.textContent=txt
+ if(cls)n.className=cls
+ parent.append(n);return n
+}
+function fmt(n){if(n==null)return '未统计';if(n<1024)return num(n)+' B';let i=Math.min(4,Math.floor(Math.log2(n)/10));return (n/1024**i).toFixed(2)+' '+['B','KiB','MiB','GiB','TiB'][i]}
+function leaf(s){return s.replaceAll('/','\\').split('\\').pop()}
+function itemName(r){return r.mode==='app'?(r.apps.find(a=>a.path===r.root)?.name||leaf(r.root)):leaf(r.root)}
+function line(n){return n.source+(n.line?' · 第 '+n.line+' 行':'')}
+function note(parent,head,explain,warn=false){
+ const box=el('div',parent,null,'note'+(warn?' warn':''))
+ el('b',box,head);el('p',box,explain)
+}
+function fold(parent,head){let d=el('details',parent);el('summary',d,head);return d}
+function purpose(file,description){
+ const d=(description||'').toLowerCase()
+ if(d.includes('shell extension'))return '资源管理器扩展，可能用于右键菜单'
+ if(d.includes('file manager'))return '浏览和管理文件'
+ if(d.includes('console')||d.includes('command line'))return '供命令行和脚本调用'
+ if(d.includes('uninstall'))return '卸载程序'
+ if(d.includes('updater'))return '检查或安装更新'
+ if(d.includes('plugin')||d.includes('plug-in'))return '应用按需调用的插件'
+ if(/\bgui\b/.test(d))return '带窗口的程序'
+ return description||(/\.dll$/i.test(file)?'程序运行时可能用到的组件':'可执行程序')
+}
+const title=el('div',by('top'))
+el('h1',title,batch?'工作区占用':app?'应用分析':'项目分析')
+el('div',title,data.root,'path')
+const numbers=el('div',by('top'),null,'keys')
+function metric(k,v){let a=el('div',numbers);el('b',a,v);el('small',a,k)}
+metric('按文件路径合计',fmt(total));metric('文件',num(count));if(batch)metric('文件夹',all.length)
+const risk=r=>r.incoming.length+r.review.filter(x=>x.other_count||x.inside_peer).length
+const sorted=all.slice().sort((a,b)=>b.space.path_bytes-a.space.path_bytes)
+const selected=new Set([0]),ids=new Map(all.map((r,i)=>[r,i])),needs=all.map(()=>[])
+for(const [a,b] of data.project_edges||[])needs[a].push(b)
+// Least set closed under the observed dependency relation. A single BFS
+// covers all retained roots, even if more than one project was selected.
+function evaluate(picked){
+ const parent=all.map(()=>-1),queue=[]
+ for(let i=0;i<all.length;i++)if(!picked.has(i)){parent[i]=i;queue.push(i)}
+ for(let head=0;head<queue.length;head++){
+  const u=queue[head]
+  for(const v of needs[u])if(parent[v]<0){parent[v]=u;queue.push(v)}
+ }
+ return parent
+}
+function impact(){
+ const box=by('impact');box.replaceChildren()
+ by('reset').hidden=!selected.size
+ if(!selected.size){el('p',box,'勾选考虑移除的文件夹，查看哪些保留的项目会受影响。不会删除文件。','sub');return}
+ const parent=evaluate(selected),pending=[]
+ for(const v of selected){
+  const name=itemName(all[v])
+  if(parent[v]<0){pending.push(name);continue}
+  const chain=[v]
+  let cur=v
+  while(parent[cur]!==cur){cur=parent[cur];chain.push(cur)}
+  const msg=el('p',box,'建议保留「'+name+'」','alert')
+  msg.dataset.blocked=v
+  const reasons=needs.map((users,i)=>users.includes(v)&&!selected.has(i)?itemName(all[i]):null).filter(Boolean)
+  el('p',box,reasons.length?'仍在引用它的目录有「'+reasons.join('」、「')+'」。':'从保留项目沿引用关系可以找到它。依次经过「'+chain.reverse().map(i=>itemName(all[i])).join('」、「')+'」。')
+ }
+ if(pending.length)el('p',box,'需自行核对「'+pending.join('」、「')+'」。没有查到保留目录对它们的引用。')
+ el('p',box,'试着把项目 A、B、C 也勾上。这里只展示四个目录间的引用，所有操作都留在浏览器中。','sub')
+}
+let active=all[0]
+function showList(update=false){
+ const list=by('list'),text=by('search').value.toLowerCase(),mode=by('sort').value
+ list.replaceChildren()
+ const view=sorted.filter(r=>itemName(r).toLowerCase().includes(text))
+ if(mode==='name') view.sort((a,b)=>itemName(a).localeCompare(itemName(b),'zh-CN'))
+ if(mode==='refs') view.sort((a,b)=>risk(b)-risk(a)||b.review.length-a.review.length)
+ if(update||!view.includes(active))active=view[0]
+ if(!view.length){el('div',list,'没有匹配的文件夹。','filters');by('info').textContent='换个名称，或清空搜索框。';return}
+ for(const r of view){
+  const container=el('div',list,null,'choice')
+  const label=el('label',container),check=el('input',label)
+  check.type='checkbox'; check.checked=selected.has(ids.get(r));check.dataset.folder=ids.get(r)
+  check.setAttribute('aria-label','试算移除 '+itemName(r))
+  check.onchange=()=>{if(check.checked)selected.add(ids.get(r));else selected.delete(ids.get(r));impact()}
+  const b=el('button',container,null,'folder')
+  b.setAttribute('aria-current',String(r===active))
+  const row=el('div',b,null,'between')
+  el('b',row,itemName(r));el('span',row,fmt(r.space.path_bytes))
+  const t=el('div',b,null,'track');el('i',t).style.width=(100*r.space.path_bytes/Math.max(1,sorted[0].space.path_bytes))+'%'
+  if(risk(r))el('small',b,'有跨目录引用')
+  b.onclick=()=>{list.querySelectorAll('button').forEach(x=>x.setAttribute('aria-current',String(x===b)));active=r;detail(r)}
+ }
+ detail(active)
+}
+function detail(r){
+ const panel=by('info'),space=r.space
+ panel.replaceChildren()
+ const heading=el('div',panel,null,'between')
+ el('h2',heading,itemName(r));el('span',heading,num(space.files)+' 个文件','tag')
+ const issues=r.warnings+r.skipped+(space.unmeasured_files||0)+(space.size_changes||0)
+ if(r.mode==='app'||r.apps.length)note(panel,'保留安装目录','直接删除程序文件可能导致应用打不开。如要卸载，请使用 Windows 的“已安装的应用”。')
+ else if(r.incoming.length)note(panel,'其他目录还在引用这里','先检查引用来源，直接移走文件可能导致其他项目无法运行。',true)
+ else if(r.nested_apps.length)note(panel,'里面还有独立安装的程序','先核对程序的安装位置，避免连同项目一起移除。',true)
+ else if(risk(r))note(panel,'有路径与其他项目重叠','先保留目录外的文件，核对哪些项目还在用它们。')
+ else if(!r.manifests)note(panel,'没有发现支持的项目清单','这里可能是个人资料或工作文件。仅凭大小无法判断是否需要保留。')
+ else note(panel,'先确认源码、文档和备份',r.compared?'在对照范围内没发现其他目录指向这里。程序运行时也可能使用清单外的文件。':'没有对照其他项目，无法确认是否还有别的项目需要这些文件。')
+ if(issues)note(panel,'统计可能不完整',issues+' 个读取问题或跳过项，详见核对依据。',true)
+ el('h3',panel,'文件构成')
+ const dist=el('div',panel,null,'distribution'),pie=el('div',dist,null,'pie'),center=el('div',pie,null,'center')
+ el('b',center,fmt(space.path_bytes));el('small',center,'文件合计')
+ const legend=el('div',dist,null,'legend'),stops=[]
+ let sum=0
+ Object.entries(r.categories).sort((a,b)=>b[1][1]-a[1][1]).forEach(([k,[c,n]],i)=>{
+  const row=el('div',legend,null,'between'),label=el('span',row),color=palette[i%palette.length]
+  el('i',label,null,'dot').style.background=color
+  label.append(({'源码及其他':'其他文件','疑似构建产物':'可能是编译结果','依赖与环境':'工具和软件包','配置与密钥':'设置和密钥'}[k]||k)+' · '+num(c))
+  el('b',row,fmt(n));let end=sum+100*n/Math.max(1,space.path_bytes)
+  stops.push(color+' '+sum+'% '+end+'%');sum=end
+ })
+ pie.style.background=space.path_bytes?'conic-gradient('+stops.join(',')+')':'#eee'
+ if(r.incoming.length){
+   el('h3',panel,'谁还在用这个目录')
+   for(const ref of r.incoming){const card=el('div',panel,null,'basis');el('b',card,leaf(ref.project)+' · '+line(ref));el('p',card,ref.target,'path')}
+ }
+ if(r.review.length){
+  el('h3',panel,'需要核对的路径')
+  for(const x of r.review){
+    const card=el('div',panel,null,'basis')
+    el('b',card,x.inside_peer?'位于「'+leaf(x.inside_peer)+'」内':x.state==='未找到'?'没有找到这个路径':x.other_count?'其他项目也指向这里或它的上、下级目录':x.decision)
+    el('p',card,x.path,'path')
+    let seen=new Set()
+    for(const i of x.edges){const a=r.edges[i];seen.add(line(a)+' · '+a.kind)}
+    for(const a of x.other_refs)seen.add(leaf(a.project)+' · '+line(a))
+    for(const text of seen)el('p',card,text,'sub')
+    if(x.other_count>x.other_refs.length)el('p',card,'另有 '+(x.other_count-x.other_refs.length)+' 条引用。','sub')
+  }
+ }
+
+ if(r.components){
+  el('h3',panel,'这些文件有什么用')
+  el('p',panel,'根据安装目录第一层的文件说明判断。程序使用某个功能时还可能加载其他组件。','sub')
+  for(const x of r.components.items){
+   const t=x.imports
+   let box=fold(panel,x.file+'　'+purpose(x.file,x.description))
+   if(x.description)el('p',box,'原始文件说明 · '+x.description)
+   if(t.error){el('p',box,t.error);continue}
+   for(const [k,n] of [['direct','常规加载'],['delayed','按需加载']]){
+    if(t[k].length){el('b',box,n);el('p',box,t[k].join('、'),'path')}
+   }
+   for(const [k,paths] of Object.entries(t.local_candidates)){el('p',box,k+' 可能对应 '+paths.join('、'),'path')}
+  }
+  if(r.components.items.length<r.components.total||r.components.errors)el('p',panel,'部分组件没有读完。','sub')
+ }
+ const details=fold(panel,'空间怎么算')
+ const dl=el('dl',details)
+ for(const [k,v] of [['按文件路径合计',space.path_bytes],['同一份数据只算一次',space.unique_bytes],['文件系统分配的空间',space.allocated_bytes],['在目录外仍有硬链接',space.outside_link_bytes],['移除整目录的估计值',space.all_paths_removed_estimate]]){
+  if(v!=null){el('dt',dl,k);el('dd',dl,fmt(v))}
+ }
+ el('p',details,r.fast?'快速扫描未核实同一文件有多少个路径。精查后才能估算空间。':'估计值包含个人文件，按已核实文件计算。只要另一个硬链接还在，这份数据就不会释放。目录开销、压缩、快照和回收站都可能影响实际结果。')
+ const facts=fold(panel,'核对依据')
+ el('p',facts,'来自一次真实扫描。保留目录大小与四个目录间的引用，移除了绝对路径和其他项目的记录。')
+ if(r.registry_skips)el('p',facts,'部分安装登记无法读取，软件归属可能不完整。')
+ if(r.peer_warnings||r.peer_skips)el('p',facts,'其他目录有跳过项，可能还有未识别的引用。')
+ for(const a of [...r.apps,...r.nested_apps])el('p',facts,'安装登记 · '+a.name+' · '+a.path,'path')
+ for(const n of r.notes)el('p',facts,n,'path')
+ for(const ref of r.agent_records||[])el('p',facts,ref.kind+' · '+ref.source,'path')
+ for(const x of r.declarations)el('p',facts,x.source+' · '+x.npm.length+' 个软件包，其他目录有 '+x.also_named.length+' 个同名包。同名不代表共用文件。','path')
+ for(const x of r.edges)el('p',facts,line(x)+' · '+x.kind+' · '+x.target,'path')
+}
+by('side').hidden=!batch
+if(batch){
+ by('whatif').hidden=false;by('sort').value='refs';impact()
+ by('reset').onclick=()=>{selected.clear();impact();showList()}
+ by('search').oninput=()=>showList(true);by('sort').onchange=()=>showList(true);showList()
+}else{by('layout').className='one';detail(data)}
+by('foot').textContent=(batch?'另有 '+num(data.loose_files)+' 个散放文件已计入总数。':'')+(data.workspace_skips?data.workspace_skips+' 项未读入。':'')+'文件大小包括源码、个人资料和重复路径。报告只反映扫描时的情况，不会删除文件。'
+</script>
+</html>

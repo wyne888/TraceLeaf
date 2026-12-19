@@ -1,0 +1,19 @@
+name: 使用问题或建议 · Feedback
+description: 哪里看不懂、不方便，或者还想检查什么？
+title: "[反馈] "
+labels: ["feedback"]
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: 你想做什么决定？ / Goal
+      description: 可以是确认一个文件的用途，或决定是否保留一个项目。
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 卡在哪一步？ / What got in the way?
+      description: 引用一句难懂的提示或描述缺少的证据即可。请隐去私人信息。
+    validations:
+      required: true

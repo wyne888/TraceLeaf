@@ -1,0 +1,25 @@
+/target/
+/dist/
+# Machine-specific measurements, personal reports and binaries stay local.
+/*.html
+/*.json
+/*.md
+!/README.md
+!/README.en.md
+!/CONTRIBUTING.md
+!/CHANGELOG.md
+!/SECURITY.md
+!/THIRD-PARTY-NOTICES.md
+!/LICENSE.md
+/*.exe
+/tests/*
+!/tests/current_build.rs
+!/tests/measure.ps1
+!/tests/compare-imports.ps1
+**/__pycache__/
+*.pdb
+*.env
+.env.*
+.vscode/
+.idea/
+*.local

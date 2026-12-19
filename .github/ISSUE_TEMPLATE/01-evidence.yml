@@ -1,0 +1,47 @@
+name: 误判或遗漏 · Report a mismatch
+description: 文件归属、引用关系或空间估计不符合实际
+title: "[误判] "
+labels: ["bug", "needs-evidence"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请用匿名路径描述，不要贴完整报告、密钥或个人文件。无需删除文件做实验。
+        Please redact paths and never delete a file just to test a prediction.
+  - type: dropdown
+    id: area
+    attributes:
+      label: 哪一步不对？ / Area
+      options:
+        - 文件归属 / Attribution
+        - 漏掉依赖 / Missing reference
+        - 多报依赖 / Unexpected reference
+        - 空间估计 / Space estimate
+        - 试算结果 / Removal preview
+        - 其他 / Other
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: TraceLeaf、Windows 和应用版本 / Versions
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: 工具怎么判断的？ / Actual result
+      description: 描述操作和出现的结果。使用命令行时，请隐去真实路径。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 你如何确认实际情况？ / Independent evidence
+      description: 可以说明安装清单、文件属性或其他工具的结果。不确定的部分也欢迎提出。
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: 这会影响什么？ / Impact

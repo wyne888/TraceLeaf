@@ -1,0 +1,21 @@
+[package]
+name = "traceleaf"
+version = "0.3.0"
+edition = "2024"
+description = "Read-only Windows file attribution, dependency inspection and workspace removal previews."
+repository = "https://github.com/wyne888/TraceLeaf"
+publish = false
+
+[dependencies]
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.dev]
+debug = 0
+incremental = false

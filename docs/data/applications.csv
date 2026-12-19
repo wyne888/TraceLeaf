@@ -1,0 +1,28 @@
+round,app,binary,owner_match,regular_expected,delayed_expected,missing,extra,status
+original,7-Zip,7-zip.dll,false,7,0,0,0,checked
+original,7-Zip,7-zip32.dll,false,7,0,0,0,checked
+original,7-Zip,7z.dll,false,5,0,0,0,checked
+original,7-Zip,7z.exe,false,5,0,0,0,checked
+original,7-Zip,7zFM.exe,false,10,1,0,0,checked
+original,7-Zip,7zG.exe,false,10,0,0,0,checked
+original,Node.js,node.exe,false,11,0,0,0,checked
+original,微信,Weixin.exe,true,1,11,0,0,checked
+original,Steam,steam.exe,true,10,5,0,0,checked
+original,Google Chrome,chrome.exe,true,4,12,0,0,checked
+repeat,7-Zip,7-zip.dll,true,7,0,0,0,checked
+repeat,7-Zip,7-zip32.dll,true,7,0,0,0,checked
+repeat,7-Zip,7z.dll,true,5,0,0,0,checked
+repeat,7-Zip,7z.exe,true,5,0,0,0,checked
+repeat,7-Zip,7zFM.exe,true,10,1,0,0,checked
+repeat,7-Zip,7zG.exe,true,10,0,0,0,checked
+repeat,Node.js,node.exe,true,11,0,0,0,checked
+repeat,微信,Weixin.exe,true,1,11,0,0,checked
+repeat,Steam,steam.exe,true,10,5,0,0,checked
+repeat,Google Chrome,chrome.exe,true,4,12,0,0,checked
+new,NVIDIA App,CEF/NVIDIA App.exe,false,31,0,0,0,checked
+new,网易云音乐,cloudmusic.exe,true,9,0,0,0,checked
+new,Visual Studio,Common7/IDE/devenv.exe,true,26,1,0,0,checked
+new,Clash Party,Clash Party.exe,true,7,51,0,0,checked
+final,剪映,JianyingPro.exe,true,11,0,0,0,checked
+final,vivo办公套件,pcsuite.exe,true,17,35,0,0,checked
+final,微信开发者工具,微信开发者工具.exe,true,,,,,reference_error

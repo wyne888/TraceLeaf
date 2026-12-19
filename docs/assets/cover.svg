@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 384" width="1280" height="384" role="img" aria-labelledby="title desc">
+<title id="title">TraceLeaf</title><desc id="desc">删之前，先看谁还在用。Windows 只读分析工具。文件夹与文件之间的共享关系。</desc>
+<defs>
+  <linearGradient id="bg" x2="1" y2=".32"><stop stop-color="#092f33"/><stop offset="1" stop-color="#0b4945"/></linearGradient>
+  <linearGradient id="leaf" x2="1" y2="1"><stop stop-color="#cfff9d"/><stop offset="1" stop-color="#54dfb3"/></linearGradient>
+  <linearGradient id="folder" x2=".3" y2="1"><stop stop-color="#fffbe9"/><stop offset="1" stop-color="#f9c16f"/></linearGradient>
+  <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle fill="#9cedd4" cx="3" cy="3" r="1.2" opacity=".2"/></pattern>
+  <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".34" stop-color="white"/></linearGradient>
+  <mask id="mask"><rect width="660" height="384" x="620" fill="url(#fade)"/></mask>
+  <g id="file"><path d="M-15-23H4L17-10V18Q17 23 12 23H-12Q-17 23-17 18V-18Q-17-23-15-23Z" fill="#113c40" stroke="#89d8c9" stroke-width="2.5"/><path d="M4-22V-10H16M-8-1H6M-8 7H3" stroke="#89d8c9" stroke-width="2.2" fill="none"/></g>
+  <g id="dot"><circle r="7" fill="#103936" stroke="#87dabe" stroke-width="3"/></g>
+  <g id="directory"><path d="M-39-23Q-39-31-31-31H-11L-2-22H30Q38-22 38-14V21Q38 29 31 29H-31Q-39 29-39 21Z" fill="#3f9887" stroke="#99e6cc" stroke-width="2"/><path d="M-39-12Q-39-17-33-17H45L38 23Q37 30 30 30H-31Q-39 30-39 23Z" fill="url(#leaf)"/></g>
+</defs>
+<rect width="1280" height="384" fill="url(#bg)" rx="25"/>
+<rect x="620" width="660" height="384" rx="25" mask="url(#mask)" fill="url(#grid)"/>
+<g fill="none" stroke="#265e58" stroke-width="1.5"><circle cx="985" cy="192" r="162"/><circle cx="985" cy="192" r="209"/><circle cx="985" cy="192" r="254"/></g>
+<g fill="none" stroke-width="3" stroke-linecap="round">
+ <path stroke="#70c7ae" d="M730 95H840C919 95 882 192 965 192M730 287H840C919 287 882 192 965 192M1002 192H1082C1124 192 1102 95 1152 95H1194M1082 192C1124 192 1102 287 1152 287H1194"/>
+ <path stroke="#dfc57e" stroke-dasharray="5 9" d="M1046 192H1194"/>
+</g>
+<use href="#directory" x="771" y="92"/><use href="#directory" x="771" y="284"/>
+<use href="#dot" x="845" y="95"/><use href="#dot" x="845" y="287"/><use href="#dot" x="1082" y="192"/>
+<use href="#file" x="1194" y="95"/><use href="#file" x="1194" y="287"/><use href="#file" x="1194" y="192"/>
+<circle cx="985" cy="192" r="81" fill="#123b3b" stroke="#f6cc7c" stroke-opacity=".4" stroke-width="2"/>
+<circle cx="985" cy="192" r="66" fill="#235951"/>
+<path d="M942 166Q942 157 951 157H974L984 168H1020Q1029 168 1029 178V218H942Z" fill="#d29442"/>
+<path d="M937 179Q936 174 943 174H1029Q1036 174 1035 180L1029 217Q1028 225 1019 225H952Q944 225 943 217Z" fill="url(#folder)"/>
+<path d="M978 198H992M981 192H975A6 6 0 0 0 975 204H981M989 192H995A6 6 0 0 1 995 204H989" stroke="#654629" stroke-width="3" stroke-linecap="round" fill="none"/>
+<g font-family="Segoe UI,Helvetica,Arial,sans-serif">
+<g transform="translate(72,71)"><path d="M3 60V42Q3 2 47 2H71V21Q71 64 24 64H8Z" fill="url(#leaf)"/><path d="M3 65L53 19M24 46L24 28M33 38L51 38" fill="none" stroke="#093236" stroke-width="5" stroke-linecap="round"/></g>
+<text x="164" y="134" font-size="87" font-weight="700" letter-spacing="-3.4" fill="#f7fcf9">TraceLeaf</text>
+<text x="73" y="216" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="41" font-weight="600" fill="#eef8ee">删之前，先看谁还在用。</text>
+<path d="M76 258H119" stroke="#9aebce" stroke-width="4" stroke-linecap="round"/>
+<text x="75" y="311" font-size="22" letter-spacing="2.6" font-weight="600" fill="#a2dacc">WINDOWS x64   /   READ-ONLY   /   RUST</text>
+</g></svg>

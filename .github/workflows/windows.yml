@@ -1,0 +1,33 @@
+name: Windows
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Lint
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Test real source files and compiled binary
+        run: cargo test --locked
+      - name: Build portable binary
+        shell: pwsh
+        run: ./scripts/package.ps1
+      - name: Verify import table against Microsoft DUMPBIN
+        shell: pwsh
+        run: ./tests/compare-imports.ps1 -Exe ./dist/traceleaf.exe -Binary ./dist/traceleaf.exe
+      - name: Render a report for this checkout
+        shell: pwsh
+        run: |
+          ./dist/traceleaf.exe project ./src --html > $env:RUNNER_TEMP/traceleaf.html
+          if ($LASTEXITCODE -ne 0 -or !(Select-String -LiteralPath "$env:RUNNER_TEMP/traceleaf.html" -Pattern 'id="snapshot"' -Quiet)) { throw 'Missing report snapshot' }
